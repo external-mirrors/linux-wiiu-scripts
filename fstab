@@ -1,0 +1,15 @@
+# Static information about the filesystems.
+# See fstab(5) for details.
+
+# linux-wiiu default: sda1 (USB drive, first partition)
+# <file system>      <dir>  <type> <options>            <dump> <pass>
+/dev/sda1            /      ext4   rw,noatime           0 0
+
+# linux-wiiu option 2: mmcblk0p2 (SD card multi-partition)
+# <file system>      <dir>  <type> <options>            <dump> <pass>
+#/dev/mmcblk0p2       /      ext4   rw,noatime           0 0
+
+# If you wanted to mount the wiiu's SD partition, you could do that too
+# For example:
+# /dev/mmcblk0p1 /media/sdcard auto rw,noatime 0 0
+# Make sure to create the /media/sdcard directory
