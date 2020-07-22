@@ -1,9 +1,19 @@
-container:
+lw-container:
     image: docker:stable
     services:
         - docker:dind
     script:
         - docker login -u gitlab-ci-token -p $CI_BUILD_TOKEN registry.gitlab.com
-        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu/ci:latest docker/
-        - docker push registry.gitlab.com/linux-wiiu/linux-wiiu/ci:latest
+        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-ci:latest docker/linux-wiiu
+        - docker push registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-ci:latest
+    when: manual
+
+lw-loader-container:
+    image: docker:stable
+    services:
+        - docker:dind
+    script:
+        - docker login -u gitlab-ci-token -p $CI_BUILD_TOKEN registry.gitlab.com
+        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-loader-ci:latest docker/linux-loader
+        - docker push registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-loader-ci:latest
     when: manual
