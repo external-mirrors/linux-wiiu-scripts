@@ -4,6 +4,6 @@ container:
         - docker:dind
     script:
         - docker login -u gitlab-ci-token -p $CI_BUILD_TOKEN registry.gitlab.com
-        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu/ci:latest .
+        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu/ci:latest docker/
         - docker push registry.gitlab.com/linux-wiiu/linux-wiiu/ci:latest
     when: manual
