@@ -1,2 +1,2 @@
 include:
-    - 'docker/ci.yml'
+    - 'docker/.ci.yml'
