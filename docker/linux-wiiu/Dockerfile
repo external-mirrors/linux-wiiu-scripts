@@ -9,6 +9,7 @@ RUN apt -y update && apt -y upgrade && \
 		libssl-dev \
 		libncurses5-dev \
 		gcc \
+		git \
 		build-essential \
 		dpkg-dev \
 		kmod \
