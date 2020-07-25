@@ -9,6 +9,8 @@ RUN apt -y update && apt -y upgrade && \
 		libssl-dev \
 		libncurses5-dev \
 		gcc \
+		build-essential \
+		dpkg-dev \
 		kmod \
 	&& \
 	rm -rf /var/lib/apt/lists/
