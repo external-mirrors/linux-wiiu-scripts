@@ -10,6 +10,7 @@ RUN apt -y update && apt -y upgrade && \
 		libncurses5-dev \
 		gcc \
 		git \
+		fakeroot \
 		build-essential \
 		dpkg-dev \
 		kmod \
