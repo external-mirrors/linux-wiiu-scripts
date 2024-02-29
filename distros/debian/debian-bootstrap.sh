@@ -1,13 +1,19 @@
 #!/bin/bash
+{
 
-EXTRAPKG=debian-ports-archive-keyring,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup
-EXCLDPKG=powerpc-utils
+DEBIAN=https://snapshot.debian.org/archive/debian-ports/20230724T141507Z
+#DEBIAN=https://deb.debian.org/debian-ports/
+
+EXTRAPKG=debian-ports-archive-keyring,dbus,dbus-user-session,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup,systemd
+EXCLDPKG=powerpc-utils,powerpc-ibm-utils
 
 echo "==> Installing..."
 
-mkdir rootfs
+mkdir rootfs cache
 curl https://www.ports.debian.org/archive_`date +%Y`.key | gpg --no-default-keyring --keyring=./debian.gpg --import -
-debootstrap --arch=powerpc --keyring=./debian.gpg --include=$EXTRAPKG --exclude=$EXCLDPKG sid ./rootfs https://deb.debian.org/debian-ports/
+debootstrap --arch=powerpc --keyring=./debian.gpg --cache-dir=$(pwd)/cache \
+ --include=$EXTRAPKG --exclude=$EXCLDPKG --extra-suites=unreleased \
+ unstable ./rootfs $DEBIAN
 
 #let's go!
 echo "==> Setting up distro..."
@@ -58,3 +64,5 @@ tar -cJf ../$TARBALLNAME .
 cd ../
 
 echo "==> Done! $TARBALLNAME"
+
+} | tee debian.log
