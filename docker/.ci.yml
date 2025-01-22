@@ -1,19 +1,9 @@
 lw-container:
-    image: docker:stable
-    services:
-        - docker:dind
-    script:
-        - docker login -u gitlab-ci-token -p $CI_BUILD_TOKEN registry.gitlab.com
-        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-ci:latest docker/linux-wiiu
-        - docker push registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-ci:latest
-    when: manual
-
-lw-loader-container:
-    image: docker:stable
-    services:
-        - docker:dind
-    script:
-        - docker login -u gitlab-ci-token -p $CI_BUILD_TOKEN registry.gitlab.com
-        - docker build -t registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-loader-ci:latest docker/linux-loader
-        - docker push registry.gitlab.com/linux-wiiu/linux-wiiu-scripts/lw-loader-ci:latest
-    when: manual
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  script:
+    - /kaniko/executor
+      --context "${CI_PROJECT_DIR}/docker/linux-wiiu"
+      --dockerfile "${CI_PROJECT_DIR}/docker/linux-wiiu/Dockerfile"
+      --destination "${CI_REGISTRY}/linux-wiiu/linux-wiiu-scripts/lw-ci"
