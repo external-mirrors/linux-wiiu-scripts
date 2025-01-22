@@ -1,4 +1,4 @@
-FROM debian:buster-slim
+FROM debian:bookworm-slim
 RUN apt -y update && apt -y upgrade && \
 	apt install -y --no-install-recommends \
 		gcc-powerpc-linux-gnu \
