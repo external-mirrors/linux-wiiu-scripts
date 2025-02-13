@@ -1,3 +1,2 @@
 include:
     - 'docker/.ci.yml'
-    - 'distros/debian/ci.yml'
