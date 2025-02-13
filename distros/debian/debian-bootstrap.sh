@@ -1,13 +1,20 @@
 #!/bin/bash
+set -euo pipefail
 
-EXTRAPKG=debian-ports-archive-keyring,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup
-EXCLDPKG=powerpc-utils
+{
+
+DEBIAN=http://deb.debian.org/debian-ports/
+
+EXTRAPKG=debian-ports-archive-keyring,dbus,dbus-user-session,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup,systemd
+EXCLDPKG=powerpc-utils,powerpc-ibm-utils
 
 echo "==> Installing..."
 
-mkdir rootfs
+mkdir -p rootfs cache
 curl https://www.ports.debian.org/archive_`date +%Y`.key | gpg --no-default-keyring --keyring=./debian.gpg --import -
-debootstrap --arch=powerpc --keyring=./debian.gpg --include=$EXTRAPKG --exclude=$EXCLDPKG sid ./rootfs https://deb.debian.org/debian-ports/
+debootstrap --arch=powerpc --keyring=./debian.gpg --cache-dir=$(pwd)/cache \
+ --include=$EXTRAPKG --exclude=$EXCLDPKG --extra-suites=unreleased \
+ unstable ./rootfs $DEBIAN
 
 #let's go!
 echo "==> Setting up distro..."
@@ -27,10 +34,13 @@ sed -i "s/CHARMAP=\"ISO-8859-15\"/CHARMAP=\"UTF-8\"/g" ./rootfs/etc/default/cons
 echo "  > Adding rootfs_enlarge..."
 mkdir -p ./rootfs/usr/local/share/linux-wiiu
 cp ../rootfs_enlarge.sh ./rootfs/usr/local/share/linux-wiiu/rootfs_enlarge.sh
+cp ./fix-repo.sh ./rootfs/usr/local/share/linux-wiiu/fix-repo.sh
 chmod +x ./rootfs/usr/local/share/linux-wiiu/rootfs_enlarge.sh
+chmod +x ./rootfs/usr/local/share/linux-wiiu/fix-repo.sh
 
 echo "  > Changing hostname..."
 echo "wiiu" > ./rootfs/etc/hostname
+sed -i "s/\tlocalhost/\tlocalhost `cat ./rootfs/etc/hostname`/g" ./rootfs/etc/hosts
 
 echo "  > Entering system..."
 cat << ch_EOF | chroot ./rootfs/
@@ -54,7 +64,9 @@ echo "==> Packaging tarball..."
 TARBALLNAME=debian-wiiu-`date -I`.tar.xz
 
 cd ./rootfs/
-tar -cJf ../$TARBALLNAME .
+tar --preserve-permissions --acls --xattrs --sparse -cJf ../$TARBALLNAME .
 cd ../
 
 echo "==> Done! $TARBALLNAME"
+
+} | tee debian.log

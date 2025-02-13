@@ -1,0 +1,10 @@
+debian-tarball:
+        image: debian:bookworm-slim
+        script:
+                - apt-get -y update && apt-get -y install curl tar xz-utils debootstrap gnupg
+                - cd distros/debian && ./debian-bootstrap.sh
+        artifacts:
+                paths:
+                        - distros/debian/debian-wiiu-*.tar.xz
+                        - distros/debian/debian.log
+                name: "${CI_JOB_NAME}-${CI_COMMIT_REF_SLUG}"
