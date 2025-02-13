@@ -1,6 +1,8 @@
 *.tar.xz
+*.img
 rootfs/
 cache/
+mnt/
 *.gpg
 *.gpg*
 *.log

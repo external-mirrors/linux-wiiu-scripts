@@ -61,12 +61,14 @@ ch_EOF
 echo "  > Install done!"
 echo "==> Packaging tarball..."
 
-TARBALLNAME=debian-wiiu-`date -I`.tar.xz
+TARBALLNAME=debian-wiiu-`date -I`
 
 cd ./rootfs/
-tar --preserve-permissions --acls --xattrs --sparse -cJf ../$TARBALLNAME .
+tar --preserve-permissions --acls --xattrs --sparse -cJf ../$TARBALLNAME.tar.xz .
 cd ../
 
-echo "==> Done! $TARBALLNAME"
+echo "==> Done! $TARBALLNAME.tar.xz"
+
+../make_image.sh ./rootfs/ ./$TARBALLNAME
 
 } | tee debian.log
