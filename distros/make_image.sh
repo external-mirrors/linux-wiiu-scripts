@@ -12,12 +12,12 @@ OUTPUT_DISK=$2.disk.img
 echo "==> Creating filesystem..."
 
 bytes="$(du -sb $ROOTFS | awk '{ print $1 }')"
-# buffer space of 64MB
-partmibs=$((bytes / (1024*1024) + 64))
-echo "  > Creating blank disk image..."
+# buffer space of 128MB
+partmibs=$((bytes / (1024*1024) + 128))
+echo "  > Creating $((partmibs))MiB disk image..."
 dd if=/dev/zero of=$OUTPUT_PART bs=1MiB count=$((partmibs))
 
-mkfs.ext4 $OUTPUT_PART -O ^metadata_csum,^64bit
+mkfs.ext4 -O ^metadata_csum,^64bit $OUTPUT_PART
 e2label $OUTPUT_PART linux-wiiu
 
 uuid=$(blkid -s UUID -o value $OUTPUT_PART)
@@ -26,7 +26,7 @@ mkdir -p mnt/
 mount $OUTPUT_PART mnt/
 
 echo "  > Copying files..."
-cp -ra $ROOTFS/* mnt/ || {
+cp -Pra $ROOTFS/* mnt/ || {
 	echo "Failed to copy files - out of disk space?"
 	umount mnt/
 	exit 1
@@ -35,6 +35,7 @@ cp -ra $ROOTFS/* mnt/ || {
 # cheeky hack
 echo "  > Fixing up fstab..."
 sed -i "s#/dev/sda1#UUID=$uuid#g" mnt/etc/fstab
+sed -i "s#/dev/sda1#UUID=$uuid#g" mnt/boot/petitboot.conf || true
 
 sync
 sleep 1
