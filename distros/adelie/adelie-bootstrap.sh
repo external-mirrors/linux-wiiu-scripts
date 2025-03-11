@@ -81,6 +81,9 @@ echo "  > Changing hostname..."
 echo "wiiu" > ./rootfs/etc/hostname
 sed -i "s/\tlocalhost/\tlocalhost $(cat ./rootfs/etc/hostname)/g" ./rootfs/etc/hosts
 
+echo "  > Changing root shell..."
+sed -i "s#:/root:/bin/sh#:/root:/bin/zsh#g" ./rootfs/etc/passwd
+
 echo "  > Entering system..."
 cat << ch_EOF | chroot ./rootfs/ /bin/bash -i
 source /etc/profile
