@@ -63,7 +63,7 @@ main () {
   echo "Resizing filesystem... Please wait."
   echo
 
-  resize2fs "$ROOT_PART_DEV" -p
+  resize2fs -p "$ROOT_PART_DEV"
 
   return 0
 }
