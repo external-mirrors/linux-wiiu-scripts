@@ -22,7 +22,8 @@ mkdir -p "$ROOTFS/boot"
 echo "$KVER" > "$ROOTFS/boot/vmlinux.kver"
 cp cache/kernel/vmlinux.strip.gz "$ROOTFS/boot/vmlinux"
 cp cache/kernel/wiiu.dtb "$ROOTFS/boot/wiiu.dtb"
-tar xpf cache/kernel/modules.tar.gz -C "$ROOTFS"
+# keep directory symlink is needed to not overwrite merged-usr distros
+tar --keep-directory-symlink -xpf cache/kernel/modules.tar.gz -C "$ROOTFS"
 
 OSNAME=$( source "$ROOTFS/etc/os-release"; echo "$PRETTY_NAME"; )
 
