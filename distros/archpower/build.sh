@@ -18,7 +18,7 @@ target-pacman() {
 	--cachedir "$CACHE" "$@"
 }
 
-target-preboostrap() {
+target-prebootstrap() {
 	# shellcheck disable=SC2174 # permissions are perfectly fine here
 	mkdir -m 0755 -p "$ROOTFS"/var/{cache/pacman/pkg,lib/pacman,log} "$ROOTFS"/{dev,run,etc/pacman.d}
 	# shellcheck disable=SC2174 # permissions are perfectly fine here

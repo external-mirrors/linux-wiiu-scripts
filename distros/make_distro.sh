@@ -22,22 +22,27 @@ target-mount() {
     mount --make-rslave "$ROOTFS/proc"
     mount -t sysfs none "$ROOTFS/sys"
     mount --make-rslave "$ROOTFS/sys"
-    mount --rbind  /dev "$ROOTFS/dev"
-    mount --make-rslave "$ROOTFS/dev"
+    if [ "$NO_DEV" != "1" ] ; then
+        mount --rbind  /dev "$ROOTFS/dev"
+        mount --make-rslave "$ROOTFS/dev"
+    fi
 }
 target-umount() {
-    umount -l ./rootfs/{dev,sys,proc}
+    umount -l "$ROOTFS"/{sys,proc}
+    if [ "$NO_DEV" != "1" ] ; then
+        umount -l "$ROOTFS"/dev
+    fi
 }
 
 source build.sh
 echo "==> Initialising target..."
-target-preboostrap
+target-prebootstrap
 echo "==> Installing system ($DISTRO_ID)..."
-trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT
+trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT EXIT
 target-mount
 target-bootstrap
 target-umount
-trap - ERR SIGINT SIGTERM SIGQUIT
+trap - ERR SIGINT SIGTERM SIGQUIT EXIT
 echo "==> Installing kernel..."
 ../install_kernel.sh "$ROOTFS" "$TYPE"
 KVER=$(cat "$ROOTFS/boot/vmlinux.kver")
@@ -51,16 +56,16 @@ chmod +x "$ROOTFS"/usr/local/share/linux-wiiu/rootfs_enlarge.sh
 
 echo "  > Changing hostname..."
 echo "wiiu" > "$ROOTFS"/etc/hostname
-sed -i "s/\tlocalhost/\tlocalhost $(cat $ROOTFS/etc/hostname)/g""$ROOTFS"/etc/hosts
+sed -i "s/\tlocalhost/\tlocalhost $(cat $ROOTFS/etc/hostname)/g" "$ROOTFS"/etc/hosts
 
 target-setup
 
 echo "  > Entering system..."
-trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT
+trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT EXIT
 target-mount
 target-chroot
 target-umount
-trap - ERR SIGINT SIGTERM SIGQUIT
+trap - ERR SIGINT SIGTERM SIGQUIT EXIT
 
 echo "  > Install done!"
 echo "==> Packaging tarball..."

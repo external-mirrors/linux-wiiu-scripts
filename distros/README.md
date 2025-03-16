@@ -1,6 +1,13 @@
 # distro buildscripts
 you should be able to build a "latest" distro image with suitable linux-wiiu customisation by
-running the -bootstrap scripts in each folder.
+running:
+
+```shell
+./make_image.sh <distro> [type]
+# e.g.
+./make_image.sh adelie wiiusmp
+./make_image.sh archpower wiiu
+```
 
 the main requirement is that your runner should be able to be true root (need to make /dev nodes)
 and you should be able to chroot into a `ppc` system (either run the script on ppc hardware, or use

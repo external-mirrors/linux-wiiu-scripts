@@ -51,7 +51,7 @@ target-apk() {
 	apk --arch $ARCH --root "$ROOTFS" --cache-dir "$CACHE" "$@"
 }
 
-target-preboostrap() {
+target-prebootstrap() {
 	mkdir -p "$ROOTFS"/etc/apk/keys
 
 	curl --output-dir "$ROOTFS"/etc/apk/keys --remote-name-all "${KEYS[@]}"
