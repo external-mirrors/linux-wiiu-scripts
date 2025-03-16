@@ -3,6 +3,12 @@ set -euo pipefail
 
 export DISTRO_ID=archpower
 
+if ! command -v pacman 2>/dev/null >/dev/null
+then
+	>&2 echo "pacman does not seem to be installed! Please run this script on an Arch Linux system."
+	exit 1
+fi
+
 target-pacman-key() {
     command pacman-key --config "$ROOTFS/etc/pacman.conf" --gpgdir "$ROOTFS/etc/pacman.d/gnupg" "$@"
 }
@@ -41,8 +47,12 @@ target-bootstrap() {
 	target-pacman --noconfirm -Sy base dracut networkmanager bluez usbmuxd
 }
 
+target-setup() {
+	echo
+}
+
 target-chroot() {
-	cat <<- ch_EOF | chroot ./rootfs/ /bin/bash -i
+	cat <<- ch_EOF | chroot "$ROOTFS" /bin/bash -i
 	source /etc/profile
 
 	useradd wiiu -s /bin/bash -m

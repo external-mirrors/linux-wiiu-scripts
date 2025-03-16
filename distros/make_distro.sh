@@ -45,12 +45,15 @@ export KVER
 
 echo "==> Setting up distro..."
 echo "  > Adding rootfs_enlarge..."
-mkdir -p ./rootfs/usr/local/share/linux-wiiu
-cp ../rootfs_enlarge.sh ./rootfs/usr/local/share/linux-wiiu/rootfs_enlarge.sh
-chmod +x ./rootfs/usr/local/share/linux-wiiu/rootfs_enlarge.sh
+mkdir -p "$ROOTFS"/usr/local/share/linux-wiiu
+cp ../rootfs_enlarge.sh "$ROOTFS"/usr/local/share/linux-wiiu/rootfs_enlarge.sh
+chmod +x "$ROOTFS"/usr/local/share/linux-wiiu/rootfs_enlarge.sh
 
 echo "  > Changing hostname..."
-echo "wiiu" > ./rootfs/etc/hostname
+echo "wiiu" > "$ROOTFS"/etc/hostname
+sed -i "s/\tlocalhost/\tlocalhost $(cat $ROOTFS/etc/hostname)/g""$ROOTFS"/etc/hosts
+
+target-setup
 
 echo "  > Entering system..."
 trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT
