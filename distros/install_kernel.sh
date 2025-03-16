@@ -4,7 +4,7 @@ set -euo pipefail
 ROOTFS=$1
 KTYPE=$2
 
-if [ "$KTYPE" = "smp" ]; then
+if [ "$KTYPE" = "wiiusmp" ]; then
     KERNEL=https://gitlab.com/linux-wiiu/linux-wiiu/-/jobs/9370045021/artifacts/download
     KVER=6.6.80-wiiusmp-g22d704b3cd3e
 else
