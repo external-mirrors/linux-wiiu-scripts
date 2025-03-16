@@ -6,7 +6,7 @@ set -euo pipefail
 DISTRO_DIR=${1}
 TYPE=${2-wiiu}
 
-if [ ! -f $DISTRO_DIR/build.sh ]; then
+if [ ! -f "$DISTRO_DIR"/build.sh ]; then
 	>&2 echo "Could not find $DISTRO_DIR/build.sh!"
 	exit 1
 fi
@@ -33,9 +33,11 @@ source build.sh
 echo "==> Initialising target..."
 target-preboostrap
 echo "==> Installing system ($DISTRO_ID)..."
+trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT
 target-mount
 target-bootstrap
 target-umount
+trap - ERR SIGINT SIGTERM SIGQUIT
 echo "==> Installing kernel..."
 ../install_kernel.sh "$ROOTFS" "$TYPE"
 KVER=$(cat "$ROOTFS/boot/vmlinux.kver")
@@ -51,7 +53,7 @@ echo "  > Changing hostname..."
 echo "wiiu" > ./rootfs/etc/hostname
 
 echo "  > Entering system..."
-trap '>&2 echo RUN [sudo] umount -l $ROOTFS/{dev,sys,proc} NOW' ERR SIGINT SIGTERM SIGQUIT
+trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT
 target-mount
 target-chroot
 target-umount
@@ -60,7 +62,7 @@ trap - ERR SIGINT SIGTERM SIGQUIT
 echo "  > Install done!"
 echo "==> Packaging tarball..."
 
-TARBALLNAME=$DISTRO_ID-wiiu$TYPE-$(date -I)
+TARBALLNAME=$DISTRO_ID-$TYPE-$(date -I)
 
 tar --preserve-permissions --acls --xattrs -cJf "./$TARBALLNAME.tar.xz" -C "$ROOTFS" .
 
