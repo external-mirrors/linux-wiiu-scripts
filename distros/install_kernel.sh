@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOTFS=$1
 KTYPE=$2
+: "${CACHE:=./cache}"
 
 if [ "$KTYPE" = "wiiusmp" ]; then
     KERNEL=https://gitlab.com/linux-wiiu/linux-wiiu/-/jobs/9370045021/artifacts/download
@@ -13,17 +14,17 @@ else
 fi
 
 echo "  > Downloading kernel $KVER..."
-curl -L -o cache/kernel.zip "$KERNEL"
-mkdir -p cache/kernel
-unzip -o cache/kernel.zip -d cache/kernel
+curl -L -o $CACHE/kernel.zip "$KERNEL"
+mkdir -p $CACHE/kernel
+unzip -o $CACHE/kernel.zip -d $CACHE/kernel
 
 echo "  > Installing..."
 mkdir -p "$ROOTFS/boot"
 echo "$KVER" > "$ROOTFS/boot/vmlinux.kver"
-cp cache/kernel/vmlinux.strip.gz "$ROOTFS/boot/vmlinux"
-cp cache/kernel/wiiu.dtb "$ROOTFS/boot/wiiu.dtb"
+cp $CACHE/kernel/vmlinux.strip.gz "$ROOTFS/boot/vmlinux"
+cp $CACHE/kernel/wiiu.dtb "$ROOTFS/boot/wiiu.dtb"
 # keep directory symlink is needed to not overwrite merged-usr distros
-tar --keep-directory-symlink -xpf cache/kernel/modules.tar.gz -C "$ROOTFS"
+tar --keep-directory-symlink -xpf $CACHE/kernel/modules.tar.gz -C "$ROOTFS"
 
 OSNAME=$( source "$ROOTFS/etc/os-release"; echo "$PRETTY_NAME"; )
 

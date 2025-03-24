@@ -48,7 +48,7 @@ then
 fi
 
 target-apk() {
-	apk --arch $ARCH --root "$ROOTFS" --cache-dir "$CACHE" "$@"
+	apk --arch $ARCH --root "$ROOTFS" --cache-dir "$(realpath "$CACHE")" "$@"
 }
 
 target-prebootstrap() {

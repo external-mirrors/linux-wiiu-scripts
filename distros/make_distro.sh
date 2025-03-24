@@ -12,24 +12,28 @@ if [ ! -f "$DISTRO_DIR"/build.sh ]; then
 fi
 pushd "$DISTRO_DIR" || exit
 
+: "${NO_DEV:=0}"
+
 ROOTFS=./rootfs
-CACHE=./cache
+CACHE=./cache-$TYPE
+export CACHE
 
 mkdir -p "$ROOTFS"/{dev,sys,proc} "$CACHE"
 
 target-mount() {
-    mount -t proc  none "$ROOTFS/proc"
-    mount --make-rslave "$ROOTFS/proc"
-    mount -t sysfs none "$ROOTFS/sys"
-    mount --make-rslave "$ROOTFS/sys"
     if [ "$NO_DEV" != "1" ] ; then
+        mount -t proc  none "$ROOTFS/proc"
+        mount --make-rslave "$ROOTFS/proc"
+        mount -t sysfs none "$ROOTFS/sys"
+        mount --make-rslave "$ROOTFS/sys"
+
         mount --rbind  /dev "$ROOTFS/dev"
         mount --make-rslave "$ROOTFS/dev"
     fi
 }
 target-umount() {
-    umount -l "$ROOTFS"/{sys,proc}
     if [ "$NO_DEV" != "1" ] ; then
+	umount -l "$ROOTFS"/{sys,proc}
         umount -l "$ROOTFS"/dev
     fi
 }
@@ -38,7 +42,7 @@ source build.sh
 echo "==> Initialising target..."
 target-prebootstrap
 echo "==> Installing system ($DISTRO_ID)..."
-trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT EXIT
+trap 'target-unmount' ERR SIGINT SIGTERM SIGQUIT EXIT
 target-mount
 target-bootstrap
 target-umount
@@ -61,7 +65,7 @@ sed -i "s/\tlocalhost/\tlocalhost $(cat $ROOTFS/etc/hostname)/g" "$ROOTFS"/etc/h
 target-setup
 
 echo "  > Entering system..."
-trap 'umount -l $ROOTFS/{dev,sys,proc}' ERR SIGINT SIGTERM SIGQUIT EXIT
+trap 'target-umount' ERR SIGINT SIGTERM SIGQUIT EXIT
 target-mount
 target-chroot
 target-umount

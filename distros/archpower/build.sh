@@ -44,11 +44,12 @@ target-prebootstrap() {
 }
 
 target-bootstrap() {
-	target-pacman --noconfirm -Sy base dracut networkmanager bluez usbmuxd
+	target-pacman --noconfirm -Sy base dracut networkmanager bluez usbmuxd parted
 }
 
 target-setup() {
-	echo
+	echo "  > Adding template fstab..."
+	cp ../fstab ./rootfs/etc/fstab
 }
 
 target-chroot() {
@@ -62,6 +63,9 @@ target-chroot() {
 	EOF
 	chage -d 0 root
 	chage -d 0 wiiu
+
+	systemctl enable NetworkManager
+	systemctl enable bluetooth
 
 	dracut --kver $KVER
 	echo "initrd /boot/initramfs-$KVER.img" >> /boot/petitboot.conf

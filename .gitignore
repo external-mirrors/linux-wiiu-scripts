@@ -1,7 +1,7 @@
 *.tar.xz
 *.img
 rootfs/
-cache/
+cache-*/
 mnt/
 *.gpg
 *.gpg*
