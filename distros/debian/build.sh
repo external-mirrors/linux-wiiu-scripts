@@ -2,11 +2,11 @@
 set -euo pipefail
 
 export DISTRO_ID=debian
-export NO_DEV=1
+export NO_BOOTSTRAP_DEVS=1
 
 DEBIAN=http://deb.debian.org/debian-ports/
 
-EXTRAPKG=debian-ports-archive-keyring,dbus,dbus-user-session,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup,systemd
+EXTRAPKG=debian-ports-archive-keyring,dbus,dbus-user-session,sudo,wget,fbset,parted,fdisk,network-manager,bluetooth,console-setup,systemd,initramfs-tools,zstd
 EXCLDPKG=powerpc-utils,powerpc-ibm-utils
 
 if [ "$TYPE" == "wiiusmp" ] ; then
@@ -62,6 +62,9 @@ target-chroot() {
 	chage -d 0 wiiu
 
 	apt-get clean
+
+	update-initramfs -c -k $KVER
+	echo "initrd /boot/initrd.img-$KVER" >> /boot/petitboot.conf
 
 	ch_EOF
 }

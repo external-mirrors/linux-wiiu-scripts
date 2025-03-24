@@ -12,7 +12,7 @@ if [ ! -f "$DISTRO_DIR"/build.sh ]; then
 fi
 pushd "$DISTRO_DIR" || exit
 
-: "${NO_DEV:=0}"
+: "${NO_BOOTSTRAP_DEVS:=0}"
 
 ROOTFS=./rootfs
 CACHE=./cache-$TYPE
@@ -21,7 +21,6 @@ export CACHE
 mkdir -p "$ROOTFS"/{dev,sys,proc} "$CACHE"
 
 target-mount() {
-    if [ "$NO_DEV" != "1" ] ; then
         mount -t proc  none "$ROOTFS/proc"
         mount --make-rslave "$ROOTFS/proc"
         mount -t sysfs none "$ROOTFS/sys"
@@ -29,24 +28,25 @@ target-mount() {
 
         mount --rbind  /dev "$ROOTFS/dev"
         mount --make-rslave "$ROOTFS/dev"
-    fi
 }
 target-umount() {
-    if [ "$NO_DEV" != "1" ] ; then
 	umount -l "$ROOTFS"/{sys,proc}
         umount -l "$ROOTFS"/dev
-    fi
 }
 
 source build.sh
 echo "==> Initialising target..."
 target-prebootstrap
 echo "==> Installing system ($DISTRO_ID)..."
+if [ "$NO_BOOTSTRAP_DEVS" != "1" ] ; then
 trap 'target-unmount' ERR SIGINT SIGTERM SIGQUIT EXIT
 target-mount
+fi
 target-bootstrap
+if [ "$NO_BOOTSTRAP_DEVS" != "1" ] ; then
 target-umount
 trap - ERR SIGINT SIGTERM SIGQUIT EXIT
+fi
 echo "==> Installing kernel..."
 ../install_kernel.sh "$ROOTFS" "$TYPE"
 KVER=$(cat "$ROOTFS/boot/vmlinux.kver")
